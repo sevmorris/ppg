@@ -203,6 +203,11 @@ ok "Releasing from main"
 # published either. A stop here is an ordinary `fail`. This script's EXIT trap
 # puts no edit back, so each check runs before its step's first edit, never
 # between the edits and the commit.
+#
+# Each commit also names its files (`git commit -m … -- <paths>`) and stages
+# nothing first. A bare `git commit` takes the whole index, so a change someone
+# else had staged in the meantime would have gone out inside a release commit
+# and on to main. Named paths leave it staged, and still theirs.
 RELEASE_START=$(git rev-parse HEAD)
 RELEASE_HEAD=$RELEASE_START   # the last commit this script made, until then the start
 RELEASE_COMMITS=0             # how many commits this script has made
@@ -433,8 +438,7 @@ else
     sed -i '' "s/^let appVersion = \"${CURRENT}\"$/let appVersion = \"${VERSION}\"/" "$APP_SWIFT"
     [[ "$(sed -nE 's/^let appVersion = "([^"]*)"$/\1/p' "$APP_SWIFT")" == "$VERSION" ]] \
         || fail "appVersion rewrite did not take"
-    git add "$APP_SWIFT"
-    git commit -m "Bump version to $VERSION"
+    git commit -m "Bump version to $VERSION" -- "$APP_SWIFT"
     record_release_commit
     ok "Bumped $CURRENT → $VERSION (committed)"
 fi
@@ -626,8 +630,7 @@ assert_head_unmoved "update and commit the README"
 sed -i '' "s|${APP_NAME} v[0-9][0-9.]* (DMG)|${APP_NAME} ${TAG} (DMG)|g" README.md
 
 if [[ -n "$(git status --porcelain README.md)" ]]; then
-    git add README.md
-    git commit -m "docs: update download link to ${TAG}"
+    git commit -m "docs: update download link to ${TAG}" -- README.md
     record_release_commit
     ok "README updated to ${TAG}"
 else
