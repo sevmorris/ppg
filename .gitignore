@@ -3,3 +3,11 @@
 *.d
 PerfectPassword*.dmg
 build/
+
+# Disk images, macOS and SwiftPM files, Python caches, Claude Code's worktrees
+*.dmg
+.DS_Store
+.swiftpm/
+__pycache__/
+*.pyc
+.claude/
