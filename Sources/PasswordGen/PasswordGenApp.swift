@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-let appVersion = "1.10"
+let appVersion = "1.11"
 
 // MARK: - App Delegate
 
